@@ -1,34 +1,90 @@
-import { useState,useRef } from "react";
+import { useState, useEffect,useRef } from "react";
+// import profileImage from "./assets/profile.jpg";
 import "./Profile.css";
 
-function Profile()
-   
-   {
-    const [image, setImage] = useState(null);
-      const fileInputRef = useRef(null);
-    const handleImage = (e) => {
-    setImage(URL.createObjectURL(e.target.files[0]));
+
+function Profile() {
+ const fileInputRef = useRef(null);
+  const [name, setName] = useState("enter user name");
+  const [email, setEmail] = useState("enter user email");
+  const [phone, setPhone] = useState("enter user number");
+  const [location, setLocation] = useState("user loaction"); 
+  const [edit, setEdit] = useState(false);
+  const [image, setImage] = useState("/profile.jpg");
+
+
+  // Get saved data when page loads
+  useEffect(() => {
+    const savedProfile = localStorage.getItem("profile");
+
+    if (savedProfile) {
+      const profile = JSON.parse(savedProfile);
+      setImage(profile.image);
+      setName(profile.name);
+      setEmail(profile.email);
+      setPhone(profile.phone);
+      setLocation(profile.location);
+    }
+  }, []);
+  const handleImage = (e) => {
+    const file = e.target.files[0];
+
+    if (file) {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        setImage(reader.result);
+      };
+
+      reader.readAsDataURL(file);
+    }
+  };
+
+
+  // Save profile
+  const handleSave = () => {
+    const profile = {
+      image: image,
+      name: name,
+      email: email,
+      phone: phone,
+      location: location,
+    };
+
+    localStorage.setItem("profile", JSON.stringify(profile));
+
+    alert("Profile Saved Successfully!");
+
+    setEdit(false);
   };
 
   return (
     <div className="profile">
-      <img src={image||"[https://via.placeholder.com/120](https://via.placeholder.com/120)"} alt="profile" className="profile-pic"  onClick={()=>document.getElementById("fileInput").click()}/>
-   
-      <input
-  type="file"
-  accept="image/*"
-  ref={fileInputRef}
-  onChange={handleImage}
-  
-  style={{display:"none"}}
-/>
-<button className="edit-btn" onClick={()=>fileInputRef.current.click()} >EDIT</button>
 
       <div className="profile-header">
-    
+          <img
+        src={image}
+        alt="profile"
+        className="profile-pic"
+        onClick={() => {
+          if (edit) {
+            fileInputRef.current.click();
+          }
+        }}
+      />
+
+      {/* Hidden file input */}
+
+      <input
+        type="file"
+        accept="image/*"
+        ref={fileInputRef}
+        onChange={handleImage}
+        style={{ display: "none" }}
+      />
 
         <div>
-          <h1>Mohammed Anas</h1>
+          <h1>{name}</h1>
           <p>Frontend Developer</p>
         </div>
       </div>
@@ -39,10 +95,54 @@ function Profile()
           <h2>Personal Information</h2>
 
           <div className="info">
-            <p><strong>Name:</strong> Mohammed Anas</p>
-            <p><strong>Email:</strong> anas@gmail.com</p>
-            <p><strong>Phone:</strong> +91 9876543210</p>
-            <p><strong>Location:</strong> Chennai</p>
+
+            {edit ? (
+              <>
+                <p>
+                  <strong>Name:</strong>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </p>
+
+                <p>
+                  <strong>Email:</strong>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </p>
+
+                <p>
+                  <strong>Phone:</strong>
+                  <input
+                    type="text"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                </p>
+
+                <p>
+                  <strong>Location:</strong>
+                  <input
+                    type="text"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                  />
+                </p>
+              </>
+            ) : (
+              <>
+                <p><strong>Name:</strong> {name}</p>
+                <p><strong>Email:</strong> {email}</p>
+                <p><strong>Phone:</strong> {phone}</p>
+                <p><strong>Location:</strong> {location}</p>
+              </>
+            )}
+
           </div>
         </div>
 
@@ -71,8 +171,21 @@ function Profile()
       </div>
 
       <div className="buttons">
-        <button className="edit-btn">Edit Profile</button>
-        <button className="save-btn">Save</button>
+
+        <button
+          className="edit-btn"
+          onClick={() => setEdit(true)}
+        >
+          Edit Profile
+        </button>
+
+        <button
+          className="save-btn"
+          onClick={handleSave}
+        >
+          Save
+        </button>
+
       </div>
 
     </div>

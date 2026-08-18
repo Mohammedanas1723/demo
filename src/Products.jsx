@@ -1,58 +1,130 @@
+import React, { useState,useEffect } from "react";
 import "./Products.css";
 
 function Products() {
+  const [products, setProducts] = useState(()=> {
+    const savedProducts = localStorage.getItem("products");
+
+  return savedProducts
+    ? JSON.parse(savedProducts)
+    :
+    
+    
+    
+    [
+     {
+      id: 1,
+      name: "Laptop",
+      price: 55000,
+      image: "https://via.placeholder.com/200",
+    },
+    {
+      id: 2,
+      name: "Smart Phone",
+      price: 25000,
+      image: "https://via.placeholder.com/200",
+    },
+    {
+      id: 3,
+      name: "Headphones",
+      price: 2500,
+      image: "https://via.placeholder.com/200",
+    },
+    {
+      id: 4,
+      name: "Smart Watch",
+      price: 5000,
+      image: "https://via.placeholder.com/200",
+    },
+  ]});
+  const[showform,setShowform] = useState(false);
+  const[name,setName] = useState("");
+  const[price,setPrice] = useState("");
+  const[category,setCategory] = useState("");
+  
+  const addProduct = () => {
+    if (!name || !price || !category) {
+      alert("Please fill all fields");
+      
+      return;
+    };
+
+    const newProduct = {
+      id: Date.now(),
+      name: name,
+      price: Number(price),
+      category: category,
+    };
+    setProducts([...products, newProduct]);
+    alert("Product Added Successfully!");
+    setName("");
+    setPrice("");
+    setCategory("");
+    setShowform(false);
+  };
+  useEffect(() => {
+    localStorage.setItem("products", JSON.stringify(products));
+  }, [products]);
+  const deleteProduct = (id) => {
+    const updatedProducts = products.filter((product) => product.id !== id);
+    setProducts(updatedProducts);
+    alert("Product Deleted Successfully!");
+  }
+
+
   return (
     <div className="products">
 
       <div className="products-header">
         <h1>Products</h1>
-        <button className="add-btn">+ Add Product</button>
+        <button className="add-btn" onClick={() => setShowform(true)}>
+          + Add Product
+        </button>
       </div>
 
-      <div className="product-grid">
-
-        <div className="product-card">
-          <img
-            src="https://via.placeholder.com/200"
-            alt="Laptop"
+      {showform && (
+        <div className="product-form">
+          <h2>Add Product</h2>
+          <input
+            type="text"
+            placeholder="Product Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
-          <h3>Laptop</h3>
-          <p>₹55,000</p>
-          <button>View Details</button>
-        </div>
-
-        <div className="product-card">
-          <img
-            src="https://via.placeholder.com/200"
-            alt="Phone"
+          <input
+            type="number"
+            placeholder="Price"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
           />
-          <h3>Smart Phone</h3>
-          <p>₹25,000</p>
-          <button>View Details</button>
-        </div>
-
-        <div className="product-card">
-          <img
-            src="https://via.placeholder.com/200"
-            alt="Headphones"
+          <input
+            type="text"
+            placeholder="Category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
           />
-          <h3>Headphones</h3>
-          <p>₹2,500</p>
-          <button>View Details</button>
+          <button onClick={addProduct}>Add Product</button>
         </div>
+      )}
+      
+      <div className="product-list">
 
-        <div className="product-card">
-          <img
-            src="https://via.placeholder.com/200"
-            alt="Smart Watch"
-          />
-          <h3>Smart Watch</h3>
-          <p>₹5,000</p>
-          <button>View Details</button>
-        </div>
+        {products.map((product) => (
+          <div className="product-card" key={product.id}>
 
-      </div>
+            <h2>{product.name}</h2>
 
+            <p>Price: ₹{product.price}</p>
+
+            <p>Category: {product.category}</p>
+            <button onClick={()=>deleteProduct(product.id)}>delete</button>
+
+          </div>
+        ))}
+
+     
+
+     </div>
     </div>
   );
 }
